@@ -5,6 +5,8 @@ on:
     - cron: '0 6 * * 1-5'   # Mon–Fri 11:30 IST (06:00 UTC)
     - cron: '0 6 * * 0'     # Sunday  11:30 IST — keeps Supabase free tier alive
   workflow_dispatch:
+permissions:
+  contents: read
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
