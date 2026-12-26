@@ -6,6 +6,7 @@ Free, community-powered, honest.
 import streamlit as st
 import pandas as pd
 import re
+import hmac
 from datetime import datetime, date, timedelta
 import pytz
 
@@ -113,7 +114,9 @@ try:
     _admin_secret = st.secrets.get("admin_secret", "")
 except Exception:
     pass
-_is_admin = bool(_admin_secret) and st.query_params.get("admin","") == _admin_secret
+_is_admin = bool(_admin_secret) and hmac.compare_digest(
+    st.query_params.get("admin", ""), _admin_secret
+)
 
 # ── Load live data ─────────────────────────────────────────────────────────────
 with st.spinner("Loading live embassy data..."):
