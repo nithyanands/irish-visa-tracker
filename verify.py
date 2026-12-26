@@ -24,7 +24,7 @@ else:
 # Check 2: Key present
 print(f"\nSUPABASE_KEY set:  {bool(key)}")
 if key:
-    print(f"  starts with:     {key[:20]}...")
+    print(f"  length:          {len(key)} characters")
 else:
     print("ERROR: SUPABASE_KEY is empty.")
     print("  Fix: repo Settings > Secrets > Actions > add SUPABASE_SERVICE_KEY")
