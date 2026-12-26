@@ -5,6 +5,8 @@ on:
     - cron: '0 6 * * 1-5'   # Mon–Fri 11:30 IST (06:00 UTC)
     - cron: '0 6 * * 0'     # Sunday  11:30 IST — keeps Supabase free tier alive
   workflow_dispatch:
+permissions:
+  contents: read
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -18,10 +20,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -44,7 +46,7 @@ jobs:
 
       - name: Upload sync log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sync-log-${{ github.run_id }}
           path: sync_log.txt
