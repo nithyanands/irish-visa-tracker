@@ -9,3 +9,9 @@ textColor = "#1a1a1a"
 headless = true
 enableCORS = false
 port = 8501
+
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"

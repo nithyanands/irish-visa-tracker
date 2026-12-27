@@ -106,17 +106,25 @@ if "irl" in p and not st.session_state.searched:
         except: pass
         st.session_state.searched = True
 
-# ── Admin gate ────────────────────────────────────────────────────────────────────
-# Debug panel only visible if ?admin=YOUR_ADMIN_SECRET is in the URL
-# Set ADMIN_SECRET in Streamlit Cloud secrets to enable
+# ── Admin gate ──────────────────────────────────────────────────────────────
+# Debug panel visible after a successful ?admin=YOUR_ADMIN_SECRET check.
+# Persisted in session_state and stripped from the URL immediately after use.
+# Set admin_secret in Streamlit Cloud secrets (top-level, not nested) to enable.
 _admin_secret = ""
 try:
     _admin_secret = st.secrets.get("admin_secret", "")
 except Exception:
     pass
-_is_admin = bool(_admin_secret) and hmac.compare_digest(
-    st.query_params.get("admin", ""), _admin_secret
-)
+
+if "is_admin" not in st.session_state:
+    st.session_state.is_admin = False
+
+_admin_param = st.query_params.get("admin", "")
+if bool(_admin_secret) and _admin_param and hmac.compare_digest(_admin_param, _admin_secret):
+    st.session_state.is_admin = True
+    del st.query_params["admin"]      # strip secret from URL the moment it's used
+
+_is_admin = st.session_state.is_admin
 
 # ── Load live data ─────────────────────────────────────────────────────────────
 with st.spinner("Loading live embassy data..."):
