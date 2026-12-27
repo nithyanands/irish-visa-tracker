@@ -125,7 +125,12 @@ if bool(_admin_secret) and _admin_param and hmac.compare_digest(_admin_param, _a
     del st.query_params["admin"]      # strip secret from URL the moment it's used
 
 _is_admin = st.session_state.is_admin
-
+if _admin_param:
+    st.caption(
+        f"[debug] secret_configured={bool(_admin_secret)} "
+        f"param_len={len(_admin_param)} secret_len={len(_admin_secret)} "
+        f"match={hmac.compare_digest(_admin_param, _admin_secret) if _admin_secret else False}"
+    )
 # ── Load live data ─────────────────────────────────────────────────────────────
 with st.spinner("Loading live embassy data..."):
     ods_df, ods_date, ods_log = fetch_ods()
