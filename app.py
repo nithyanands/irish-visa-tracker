@@ -107,8 +107,10 @@ if "irl" in p and not st.session_state.searched:
         st.session_state.searched = True
 
 # ── Admin gate ──────────────────────────────────────────────────────────────
-# Debug panel visible after a successful ?admin=YOUR_ADMIN_SECRET check.
-# Persisted in session_state and stripped from the URL immediately after use.
+# The real secret is never placed in the URL. A non-secret marker (?admin=1)
+# reveals a password-entry form; the secret is only ever submitted via form
+# POST, so it never appears in the URL, browser history, Referer headers, or
+# any client-side analytics/telemetry script reading the page URL.
 # Set admin_secret in Streamlit Cloud secrets (top-level, not nested) to enable.
 _admin_secret = ""
 try:
@@ -120,17 +122,28 @@ if "is_admin" not in st.session_state:
     st.session_state.is_admin = False
 
 _admin_param = st.query_params.get("admin", "")
-if bool(_admin_secret) and _admin_param and hmac.compare_digest(_admin_param, _admin_secret):
-    st.session_state.is_admin = True
-    del st.query_params["admin"]      # strip secret from URL the moment it's used
+
+# Already authenticated and revisited with the marker still in the URL? Clean it up.
+if st.session_state.is_admin and _admin_param:
+    del st.query_params["admin"]
+
+# Show the login form only when the non-secret marker is present and not yet authenticated.
+if _admin_param == "1" and not st.session_state.is_admin:
+    with st.form("admin_login", clear_on_submit=True):
+        _entered_secret = st.text_input(
+            "Admin key", type="password",
+            label_visibility="collapsed", placeholder="Enter admin key",
+        )
+        _submitted = st.form_submit_button("Unlock")
+    if _submitted:
+        if bool(_admin_secret) and hmac.compare_digest(_entered_secret, _admin_secret):
+            st.session_state.is_admin = True
+            del st.query_params["admin"]
+            st.rerun()
+        else:
+            st.error("Incorrect admin key.")
 
 _is_admin = st.session_state.is_admin
-if _admin_param:
-    st.caption(
-        f"[debug] secret_configured={bool(_admin_secret)} "
-        f"param_len={len(_admin_param)} secret_len={len(_admin_secret)} "
-        f"match={hmac.compare_digest(_admin_param, _admin_secret) if _admin_secret else False}"
-    )
 # ── Load live data ─────────────────────────────────────────────────────────────
 with st.spinner("Loading live embassy data..."):
     ods_df, ods_date, ods_log = fetch_ods()
